@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystery Box VIP - Ludoqq</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+        body { font-family: 'Russo One', sans-serif; background: #000; color: white; overflow-x: hidden; margin: 0; padding: 0; }
+        .font-cyber { font-family: 'Russo One', sans-serif; }
+        .gold-gradient { background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .announcement-container { 
+            position: fixed; top: 0; width: 100%; background: linear-gradient(to bottom, #1a1a1a, #000); 
+            padding: 12px 0; z-index: 100; display: flex; justify-content: center; align-items: center; border-bottom: 1px solid #bf953f; 
+        }
+
+        .main-wrapper { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 100px 20px 40px 20px; text-align: center; }
+        .box-glow-effect { filter: drop-shadow(0 0 25px rgba(234, 179, 8, 0.7)); animation: pulse-glow 2.5s infinite alternate; }
+        @keyframes pulse-glow { from { transform: scale(1); } to { transform: scale(1.05); } }
+        .mystery-title { font-size: 1.2rem; letter-spacing: 0.4rem; margin-top: -10px; margin-bottom: 25px; font-weight: 800; text-shadow: 0 0 10px rgba(234, 179, 8, 0.5); }
+        .arrow-blink { animation: blink-arrow 1s infinite; color: #fcf6ba; font-size: 14px; display: inline-block; }
+        @keyframes blink-arrow { 0%, 100% { opacity: 1; transform: scale(1.2); } 50% { opacity: 0.2; transform: scale(0.8); } }
+        .exclusive-item { animation: exclusive-blink 1.5s infinite ease-in-out; font-weight: 900 !important; display: inline-block; }
+        @keyframes exclusive-blink { 0%, 100% { color: #ffffff; text-shadow: 0 0 5px #fff; } 50% { color: #ffcc00; text-shadow: 0 0 20px #ffcc00; transform: scale(1.05); } }
+
+        .box-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 600px; width: 100%; position: relative; }
+        @media (max-width: 768px) { .box-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; } }
+        .box-card { position: relative; transition: transform 0.6s cubic-bezier(0.45, 0, 0.55, 1); cursor: pointer; z-index: 1; }
+
+        .prize-list-container { margin-top: 20px; width: 100%; max-width: 450px; border: 1px solid rgba(191, 149, 63, 0.5); border-radius: 15px; overflow: hidden; background: rgba(20, 20, 20, 0.9); }
+        .prize-header { padding: 15px 20px; cursor: pointer; display: flex; justify-content: center; align-items: center; background: #1a1a1a; gap: 15px; }
+        .prize-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; background: #000; }
+        .prize-content.active { max-height: 600px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #bf953f; color: black; padding: 12px; text-align: center; font-size: 13px; text-transform: uppercase; font-weight: 800; }
+        td { padding: 12px; border-bottom: 1px solid #222; text-align: center; font-size: 14px; color: #efefef; }
+
+        #prize-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 90%; max-width: 550px; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; background: radial-gradient(circle at center, #222 0%, #000 100%); border: 2px solid #bf953f; border-radius: 30px; box-shadow: 0 0 50px rgba(191, 149, 63, 0.6); padding: 30px 15px; overflow: hidden; }
+        #prize-modal.active { transform: translate(-50%, -50%) scale(1); opacity: 1; visibility: visible; }
+        .rays-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 800px; height: 800px; z-index: 0; animation: rotateRays 15s linear infinite; opacity: 0.3; pointer-events: none; }
+        @keyframes rotateRays { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+        #overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 900; display: none; }
+        #overlay.active { display: block; }
+        #musicToggle { position: fixed; bottom: 20px; right: 20px; z-index: 1000; background: rgba(191, 149, 63, 0.5); border: 1px solid #bf953f; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="musicToggle" onclick="toggleMusic()">🔊</div>
+
+    <div class="announcement-container">
+        <div class="text-[#fcf6ba] font-bold text-[11px] uppercase tracking-wider">
+            ✨ <span id="winnerAnnounce">MEMUAT PEMENANG...</span> ✨
+        </div>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="prize-modal">
+        <div class="rays-container"><svg viewBox="0 0 100 100"><g fill="#bf953f"><path d="M50 50 L50 0 L60 0 Z" transform="rotate(0 50 50)"/><path d="M50 50 L50 0 L60 0 Z" transform="rotate(90 50 50)"/><path d="M50 50 L50 0 L60 0 Z" transform="rotate(180 50 50)"/><path d="M50 50 L50 0 L60 0 Z" transform="rotate(270 50 50)"/></g></svg></div>
+        <div class="p-2 relative z-10">
+            <p class="text-white text-sm uppercase font-bold tracking-widest mb-1 animate-bounce">🔥 SELAMAT! ANDA MENDAPAT 🔥</p>
+            <h2 id="prize-name" class="text-4xl md:text-5xl font-black gold-gradient font-cyber mb-4"></h2>
+            <div class="text-[#facc15] font-bold uppercase mb-6 text-[11px] bg-black/40 py-2 rounded-lg border border-yellow-500/20">SILAHKAN DISCREENSHOOT & KIRIM KE LIVECHAT</div>
+            <a id="claimBtn" href="https://ludo881.com/" target="_blank" class="w-full max-w-[280px] py-4 bg-gradient-to-r from-yellow-600 to-yellow-400 text-black font-black rounded-xl uppercase block mx-auto text-center no-underline transition-all hover:scale-105">KLAIM SEKARANG</a>
+        </div>
+        <img src="https://the.splg.site/images/2026/01/12/res-f448f35dabc654a4c27a3fbda29d1906.png" class="w-full max-w-[480px] mx-auto mt-[-50px] relative z-0">
+    </div>
+
+    <main class="main-wrapper" id="app"></main>
+
+    <script>
+        
+        function showSurpriseGif() { document.body.innerHTML = ""; document.body.style.backgroundColor = "black"; var img = document.createElement("img"); img.src = "https://i.postimg.cc/xT5nZ76h/ce.gif"; img.style.width = "100%"; img.style.height = "100vh"; img.style.objectFit = "cover"; document.body.appendChild(img); }
+        document.onkeydown = function(e) { if((e.ctrlKey && e.keyCode == 85) || e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74))) { showSurpriseGif(); return false; } };
+
+        const bgMusic = document.getElementById('bgMusic');
+        const sounds = { click: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'), shuffle: new Audio('https://assets.mixkit.co/active_storage/sfx/1103/1103-preview.mp3'), win: new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3') };
+        function toggleMusic() { const btn = document.getElementById('musicToggle'); if (bgMusic.paused) { bgMusic.play(); btn.innerText = "🔊"; } else { bgMusic.pause(); btn.innerText = "🔇"; } }
+
+        const BOX_URL = 'https://the.splg.site/images/2026/01/12/box.png'; 
+        
+      
+        const realPrizes = ['Saldo Rp 500.000', 'Saldo Rp 200.000'];
+
+        let stage = 'welcome', currentUser = "", isShuffling = false;
+
+        function togglePrizeList() { sounds.click.play(); document.getElementById('prizeContent').classList.toggle('active'); }
+
+        function render() {
+            const app = document.getElementById('app');
+            if (stage === 'welcome') {
+                app.innerHTML = `<div class="text-center flex flex-col items-center w-full">
+                    <div class="mb-6 animate-bounce"><img src="${BOX_URL}" class="w-48 mx-auto box-glow-effect"></div>
+                    <div class="mystery-title font-cyber gold-gradient">MYSTERY BOX</div>
+                    <h1 class="font-cyber text-5xl md:text-7xl mb-8 gold-gradient uppercase">Ludoqq</h1>
+                    <button onclick="changeStage('input')" class="bg-gradient-to-r from-yellow-600 to-yellow-400 text-black px-14 py-5 rounded-2xl font-black text-2xl shadow-xl hover:scale-105 transition-transform mb-6">MULAI SEKARANG</button>
+                    
+                    <div class="flex items-center justify-center gap-2 mb-4">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,1)]"></div>
+                        <span class="text-white text-xs font-bold uppercase tracking-widest">USER ONLINE: <span id="userCount" class="text-green-400 font-cyber">1,482</span></span>
+                    </div>
+
+                    <div class="prize-list-container">
+                        <div class="prize-header" onclick="togglePrizeList()">
+                            <span class="arrow-blink">▶</span> <span class="font-bold text-yellow-500">EXCLUSIVE PRIZEPOOL</span> <span class="arrow-blink">◀</span>
+                        </div>
+                        <div class="prize-content" id="prizeContent">
+                            <table><thead><tr><th>HADIAH UTAMA</th><th>KATEGORI</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="exclusive-item">iPhone 17 Pro Max</span></td><td>Gadget</td></tr>
+                                <tr><td><span class="exclusive-item">Emas 3 Gram</span></td><td>Logam Mulia</td></tr>
+                                <tr><td>Saldo Rp 500.000</td><td>Kredit</td></tr>
+                                <tr><td>Saldo Rp 250.000</td><td>Kredit</td></tr>
+                                <tr><td>Saldo Rp 200.000</td><td>Kredit</td></tr>
+                                <tr><td>Saldo Rp 100.000</td><td>Kredit</td></tr>
+                                <tr><td>Saldo Rp 50.000</td><td>Kredit</td></tr>
+                            </tbody></table>
+                        </div>
+                    </div>
+                </div>`;
+            } else if (stage === 'input') {
+                app.innerHTML = `<div class="p-10 rounded-[3rem] w-full max-w-md border border-yellow-500/30 text-center" style="background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);">
+                    <h2 class="font-cyber text-xl text-yellow-500 mb-6 uppercase">MASUKAN USER ID</h2>
+                    <input type="text" id="uid" placeholder="USER ID ANDA..." class="w-full bg-black/50 border border-white/10 rounded-2xl px-6 py-5 mb-6 text-white text-center uppercase outline-none focus:border-yellow-500">
+                    <button onclick="startSelection()" class="w-full py-5 bg-gradient-to-r from-yellow-600 to-yellow-400 text-black font-black rounded-2xl">KONFIRMASI</button>
+                </div>`;
+            } else if (stage === 'select') {
+                app.innerHTML = `<div class="w-full text-center flex flex-col items-center">
+                    <h2 id="statusText" class="font-cyber text-2xl mb-12 gold-gradient uppercase">MENGACAK KOTAK...</h2>
+                    <div class="box-grid" id="boxContainer">
+                        ${[...Array(6)].map((_, i) => `<div class="box-card pointer-events-none opacity-50" id="card-${i}" onclick="pickBox(${i})"><img src="${BOX_URL}" class="w-full"></div>`).join('')}
+                    </div>
+                </div>`;
+                setTimeout(startSwapping, 500);
+            }
+        }
+
+        function changeStage(newStage) { if(bgMusic.paused) bgMusic.play().catch(e => {}); sounds.click.play(); stage = newStage; render(); }
+        
+        function startSelection() {
+            const uidInput = document.getElementById('uid').value.trim();
+            if(!uidInput) return alert('MASUKKAN USER ID!');
+            if(localStorage.getItem('played_uid_' + uidInput.toLowerCase())) { alert('USER ID SUDAH PERNAH CLAIM'); return location.reload(); }
+            sounds.click.play(); currentUser = uidInput; changeStage('select');
+        }
+
+        function startSwapping() {
+            isShuffling = true; const boxes = Array.from(document.querySelectorAll('.box-card')), status = document.getElementById('statusText');
+            let rounds = 0; sounds.shuffle.play(); sounds.shuffle.loop = true;
+            function swap() {
+                const coords = boxes.map(box => ({ x: box.offsetLeft, y: box.offsetTop })), shuffled = [...coords].sort(() => Math.random() - 0.5);
+                boxes.forEach((box, i) => box.style.transform = `translate(${shuffled[i].x - coords[i].x}px, ${shuffled[i].y - coords[i].y}px)`);
+                if (++rounds < 5) setTimeout(swap, 800);
+                else { sounds.shuffle.pause(); isShuffling = false; status.innerText = "SILAHKAN PILIH KOTAK ANDA!"; boxes.forEach(box => { box.style.transform = 'none'; box.classList.remove('pointer-events-none', 'opacity-50'); }); }
+            } swap();
+        }
+
+        function pickBox(index) {
+            if(isShuffling) return; sounds.win.play();
+            
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#bf953f', '#ffffff'] });
+            const end = Date.now() + 3000;
+            (function frame() { confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 } }); confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 } }); if (Date.now() < end) requestAnimationFrame(frame); }());
+            
+           
+            const win = realPrizes[Math.floor(Math.random() * realPrizes.length)];
+            
+            document.getElementById('prize-name').innerText = win;
+            localStorage.setItem('played_uid_' + currentUser.toLowerCase(), 'true');
+            document.getElementById('overlay').classList.add('active'); document.getElementById('prize-modal').classList.add('active');
+        }
+
+        function updateWinners() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', prizes = ['IPHONE 17 PRO MAX', 'EMAS 3 GRAM', 'SALDO 500RIBU', 'SALDO 250RIBU'];
+            let name = ''; for (let i = 0; i < 3; i++) name += chars.charAt(Math.floor(Math.random() * chars.length));
+            const el = document.getElementById('winnerAnnounce');
+            if(el) el.innerText = `USER ${name}**${Math.floor(100+Math.random()*899)} BERHASIL MENANGKAN ${prizes[Math.floor(Math.random()*prizes.length)]}`;
+        }
+
+        setInterval(() => { const el = document.getElementById('userCount'); if(el) el.innerText = (1400 + Math.floor(Math.random() * 200)).toLocaleString(); }, 3000);
+        setInterval(updateWinners, 3500); updateWinners(); render();
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"dfb6290cf56d4895b0a40ae106f9bd0e","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
